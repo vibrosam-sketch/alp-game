@@ -1,0 +1,11 @@
+{
+  "name": "alp-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alp & Aysel - a two-player game designed by Alp",
+  "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>آلپ و آیسل</title>
+<meta name="claude:search" content="A cheerful two-player cooperative platformer game in Persian with crayon-drawn characters from a child's drawings. Two friends, an orange and a blue hero, help each other with buttons, lifts and boosts, collect stars and defeat a pink square boss together. Split-screen touch controls, keyboard, or one-player mode with a computer partner.">
+<meta name="theme-color" content="#ffecaa">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<style>
+@font-face{font-family:Vazirmatn;src:url(assets/Vazirmatn-Bold.woff2) format('woff2');font-weight:100 900;font-display:block}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#222;font-family:Vazirmatn,Tahoma,sans-serif;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:3vh 4vw;text-align:center;
+  background:radial-gradient(circle at 30% 20%,#fff6d0,#ffd98a 60%,#ffb56b);overflow:auto;z-index:5}
+.screen.show{display:flex}
+.screen.dim{background:rgba(20,10,40,.72);color:#fff}
+h1{margin:0;font-size:min(11vw,13vh);line-height:1.1;color:#f27d1a;text-shadow:4px 4px 0 #2f6fc0,8px 8px 0 rgba(0,0,0,.15);font-weight:900}
+h1 .b{color:#2f8fe0;text-shadow:4px 4px 0 #f27d1a,8px 8px 0 rgba(0,0,0,.15)}
+h2{margin:0;font-size:min(6vw,7vh);color:#5b2a86}
+.dim h2{color:#ffe27a}
+.credit{font-size:min(5vw,6vh);font-weight:900;color:#fff;background:#e2457a;padding:1vh 4vw;border-radius:2em;box-shadow:0 .6vh 0 #9b1f4c;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.05) rotate(-1deg)}}
+.row{display:flex;gap:3vw;align-items:center;justify-content:center;flex-wrap:wrap}
+.btn{font-family:inherit;font-weight:900;font-size:min(5vw,6vh);border:0;border-radius:1em;padding:1.4vh 5vw;cursor:pointer;color:#fff;background:#43a047;
+  box-shadow:0 .8vh 0 #1b5e20;transition:transform .08s}
+.btn:active{transform:translateY(.6vh);box-shadow:0 .2vh 0 #1b5e20}
+.btn.orange{background:#f28c28;box-shadow:0 .8vh 0 #a3520c}
+.btn.blue{background:#2f8fe0;box-shadow:0 .8vh 0 #17558f}
+.btn.gray{background:#7a6a8f;box-shadow:0 .8vh 0 #463a57}
+.btn:disabled{opacity:.35;cursor:default}
+.drawing{max-height:38vh;max-width:70vw;border:6px solid #fff;border-radius:12px;transform:rotate(-2deg);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.chars{display:flex;gap:6vw;align-items:flex-end}
+.chars figure{margin:0;display:flex;flex-direction:column;align-items:center;font-size:min(4.5vw,5.5vh);font-weight:900}
+.chars img{height:min(24vh,30vw);animation:bob 1s infinite alternate ease-in-out}
+.chars figure:nth-child(2) img{animation-delay:.5s}
+@keyframes bob{to{transform:translateY(-1.5vh) rotate(3deg)}}
+.help{font-size:min(3.4vw,3.8vh);color:#5b2a86;max-width:90vw;line-height:1.7}
+.dim .help{color:#fff}
+#hud{position:fixed;top:0;left:0;right:0;display:none;justify-content:center;gap:2vw;padding:1vh;pointer-events:none;z-index:3;font-weight:900;font-size:min(4.5vw,5vh);color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000}
+#hud.show{display:flex}
+.ibtn{position:fixed;top:1vh;z-index:4;width:min(11vw,11vh);height:min(11vw,11vh);border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:min(6vw,6vh);cursor:pointer;display:none;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.ibtn.show{display:block}
+#pauseBtn{left:1vw}#muteBtn{right:1vw}
+#toast{position:fixed;top:14vh;left:50%;transform:translateX(-50%);z-index:4;background:#5b2a86;color:#fff;font-weight:900;font-size:min(6vw,7vh);padding:1.5vh 5vw;border-radius:1em;
+  border:4px solid #ffe27a;display:none;white-space:nowrap}
+#toast.show{display:block;animation:pop .4s}
+@keyframes pop{from{transform:translateX(-50%) scale(.3)}}
+#rotate{position:fixed;inset:0;z-index:9;background:#5b2a86;color:#fff;display:none;align-items:center;justify-content:center;font-size:7vw;font-weight:900;text-align:center;padding:5vw}
+@media (orientation:portrait) and (pointer:coarse){#rotate.need{display:flex}}
+.levels .btn{min-width:20vw}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="intro" class="screen show">
+  <h1>آلپ <span class="b">و آیسل</span></h1>
+  <img class="drawing" src="assets/drawing.jpg" alt="نقاشی آلپ">
+  <div class="credit">این بازی توسط آلپ طراحی و پیاده‌سازی شده است</div>
+  <button class="btn" id="startBtn">شروع بازی ▶</button>
+</div>
+
+<div id="menu" class="screen">
+  <div class="chars">
+    <figure style="color:#f27d1a"><img src="assets/alp.png" alt="">آلپ</figure>
+    <figure style="color:#2f8fe0"><img src="assets/aysel.png" alt="">آیسل</figure>
+  </div>
+  <h2>چند نفر بازی می‌کنید؟</h2>
+  <div class="row">
+    <button class="btn orange" id="m2">👦👧 دو نفره</button>
+    <button class="btn blue" id="m1">👦💻 یک نفره با کامپیوتر</button>
+  </div>
+  <div class="help" id="menuHelp"></div>
+</div>
+
+<div id="levels" class="screen">
+  <h2>انتخاب مرحله</h2>
+  <div class="row levels" id="levelBtns"></div>
+  <div class="help" id="modeHelp"></div>
+  <button class="btn gray" id="backMenu">بازگشت</button>
+</div>
+
+<div id="pause" class="screen dim">
+  <h2>بازی متوقف شد</h2>
+  <div class="row">
+    <button class="btn" id="resumeBtn">ادامه ▶</button>
+    <button class="btn orange" id="restartBtn">از اول مرحله</button>
+    <button class="btn gray" id="toMenuBtn">منوی اصلی</button>
+  </div>
+</div>
+
+<div id="done" class="screen dim">
+  <h2 id="doneTitle">آفرین! مرحله تمام شد</h2>
+  <div class="chars">
+    <figure style="color:#ffb066"><img src="assets/alp.png" alt="">آلپ</figure>
+    <figure style="color:#8cc8ff"><img src="assets/aysel.png" alt="">آیسل</figure>
+  </div>
+  <div class="help" id="doneStars"></div>
+  <div class="row">
+    <button class="btn" id="nextBtn">مرحله بعد ▶</button>
+    <button class="btn gray" id="doneMenuBtn">منو</button>
+  </div>
+</div>
+
+<div id="win" class="screen">
+  <h1>هورا! 🎉</h1>
+  <h2>غول صورتی دوست شما شد! شما با هم برنده شدید</h2>
+  <div class="chars">
+    <figure style="color:#f27d1a"><img src="assets/alp.png" alt="">آلپ</figure>
+    <figure style="color:#e2457a"><img src="assets/boss.png" alt="">غول صورتی</figure>
+    <figure style="color:#2f8fe0"><img src="assets/aysel.png" alt="">آیسل</figure>
+  </div>
+  <div class="credit">این بازی توسط آلپ طراحی و پیاده‌سازی شده است</div>
+  <button class="btn" id="againBtn">دوباره بازی 🔁</button>
+</div>
+
+<div id="hud"><span id="hudStars"></span><span id="hudBoss"></span></div>
+<button class="ibtn" id="pauseBtn" aria-label="توقف">⏸</button>
+<button class="ibtn" id="muteBtn" aria-label="موسیقی">🔊</button>
+<div id="toast"></div>
+<div id="rotate" class="need">لطفاً گوشی یا تبلت را افقی بگیرید 🔄</div>
+
+<script src="game.js"></script>
+</body>
+</html>
