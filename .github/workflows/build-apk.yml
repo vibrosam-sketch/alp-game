@@ -1,0 +1,72 @@
+# ساخت خودکار فایل نصبی اندروید (APK) بازی آلپ
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html game.js sw.js manifest.webmanifest www/
+          cp -r assets www/
+
+      - name: Create Android project
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: App icon, name and landscape mode
+        run: |
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp android-res/mipmap-$d/*.png $RES/mipmap-$d/
+          done
+          find $RES -name 'splash.png' -exec cp android-res/splash.png {} \;
+          sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="sensorLandscape"|' android/app/src/main/AndroidManifest.xml
+          grep -n screenOrientation android/app/src/main/AndroidManifest.xml
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../alp-game.apk
+
+      - name: Upload APK (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: alp-game-apk
+          path: alp-game.apk
+
+      - name: Publish APK to Releases (easy download on phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "بازی آلپ و آیسل - آخرین نسخه"
+          body: "فایل alp-game.apk را روی گوشی یا تبلت اندروید دانلود و نصب کنید."
+          files: alp-game.apk
+          make_latest: true
