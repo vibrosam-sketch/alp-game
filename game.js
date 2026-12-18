@@ -14,7 +14,7 @@ const FONT = 'Vazirmatn, Tahoma, sans-serif';
 
 // ---------- تصاویر ----------
 const IMG = {};
-['alp', 'aysel', 'boss', 'blob1', 'blob2'].forEach(n => { const i = new Image(); i.src = 'assets/' + n + '.png'; IMG[n] = i; });
+['alp', 'aysel', 'boss', 'blob1', 'blob2', 'giant', 'ball', 'dollb', 'dollo'].forEach(n => { const i = new Image(); i.src = 'assets/' + n + '.png'; IMG[n] = i; });
 
 // ---------- ثابت‌ها ----------
 const VH = 470, GRAV = 2000, SPEED = 270, JUMPV = 770, DT = 1 / 120;
@@ -222,6 +222,69 @@ const LEVELS = [
       start: [{ x: 1000, y: G }, { x: 260, y: G }],
     };
   },
+  // ---------------- مرحله ۴: فرار از غول زرد (طراحی آلپ) ----------------
+  () => {
+    const G = 560, LH = 720, B = LH + 60;
+    return {
+      name: 'مرحله ۴: فرار از غول زرد!', theme: 'chase', kind: 'chase', W: 2900, H: LH, giantStop: 1900, fence: 1905,
+      solids: [
+        block(0, G, 1150, B - G), block(1270, G, 1630, B - G),
+        block(500, 450, 120, 26, 'float'), block(860, 430, 120, 26, 'float'), block(1500, 450, 140, 26, 'float'),
+        block(-40, -200, 40, B + 200, 'wall'), block(2860, -200, 80, B + 200, 'wall'),
+      ],
+      plates: [{ id: 'k1', x: 2560, y: G }, { id: 'k2', x: 2770, y: G }],
+      devices: [{ type: 'gate', x: 2700, y: -200, w: 34, h: G + 200, link: ['k1', 'k2'], keyGate: true }],
+      stars: [[300, 500], [560, 400], [920, 380], [1210, 440], [1400, 500], [1570, 400], [1800, 500], [2100, 500], [2250, 500], [2620, 470]],
+      blobs: [{ x: 1700, y: G, x0: 1600, x1: 1880, img: 'blob1' }],
+      checkpoints: [{ x: 160, y: G }, { x: 1300, y: G }, { x: 2000, y: G }],
+      signs: [
+        { x: 300, y: G, t: 'فرار کنید!\nغول زرد داره میاد! 🏃' },
+        { x: 2080, y: G, t: 'غول از حصار رد نمیشه 😅\nحالا کلید فانوس رو پیدا کنید' },
+        { x: 2490, y: G, t: 'یکی دکمه رو نگه داره،\nاون یکی کلید رو بیاره 🔑' },
+      ],
+      goal: { x: 2230, y: G, lantern: true, needKey: true },
+      key: { x: 2820, y: 480, got: false },
+      start: [{ x: 360, y: G }, { x: 300, y: G }],
+    };
+  },
+  // ---------------- مرحله ۵: داخل فانوس ----------------
+  () => {
+    const G = 560, LH = 720, B = LH + 60;
+    return {
+      name: 'مرحله ۵: داخل فانوس', theme: 'lantern', kind: 'giant', arena: true, W: 1300, H: LH,
+      solids: [
+        block(0, G, 1300, B - G),
+        block(300, 420, 140, 24, 'float'), block(860, 420, 140, 24, 'float'),
+        block(-40, -200, 80, B + 200, 'wall'), block(1260, -200, 80, B + 200, 'wall'),
+      ],
+      plates: [{ id: 'dl', x: 44, y: G }, { id: 'dr', x: 1192, y: G }, { id: 'pk', x: 618, y: G }],
+      devices: [], stars: [], blobs: [],
+      checkpoints: [{ x: 500, y: G }],
+      signs: [
+        { x: 330, y: G, t: 'رو دکمه‌ی عروسک بایست\nتا غول بره سراغ عروسک!', low: true },
+        { x: 960, y: G, t: 'غول گیج شد؟ دکمه‌ی وسط رو بزن\nتا غول صورتی کمک کنه! 💗', low: true },
+      ],
+      start: [{ x: 1000, y: G }, { x: 260, y: G }],
+    };
+  },
+  // ---------------- مرحله ۶: توپ سیاه ----------------
+  () => {
+    const G = 560, LH = 720, B = LH + 60;
+    return {
+      name: 'مرحله ۶: توپ سیاه', theme: 'ball', kind: 'ball', arena: true, boss: true, W: 1300, H: LH,
+      solids: [
+        block(0, G, 1300, B - G),
+        block(160, 440, 170, 26, 'float'), block(565, 440, 170, 26, 'float'), block(970, 440, 170, 26, 'float'),
+        block(360, 320, 170, 26, 'float'), block(770, 320, 170, 26, 'float'),
+        block(-40, -200, 80, B + 200, 'wall'), block(1260, -200, 80, B + 200, 'wall'),
+      ],
+      plates: [], devices: [], blobs: [],
+      stars: [[245, 400], [650, 400], [1055, 400], [445, 280], [855, 280]],
+      checkpoints: [{ x: 600, y: G }],
+      signs: [{ x: 650, y: G, t: 'تفنگ‌ها خودشون شلیک می‌کنن!\nهر دو با هم بزنید، رو سکوها تندتر 🔫', low: true }],
+      start: [{ x: 1000, y: G }, { x: 260, y: G }],
+    };
+  },
 ];
 
 // =====================================================================
@@ -260,6 +323,11 @@ function loadLevel(li) {
   S.players = [makePlayer(0, L.start[0]), makePlayer(1, L.start[1])];
   S.starsGot = 0; S.starsTotal = L.stars.length; S.parts = []; S.waves = []; S.beam = 0; S.doneT = 0; S.msgs = [];
   S.boss = L.boss ? mkBoss() : null;
+  if (S.boss && L.kind === 'ball') { S.boss.evil = true; S.boss.hp = 0; }
+  S.giant = L.kind === 'chase' ? mkGiant(-260, 560) : null;
+  S.gb = L.kind === 'giant' ? { giant: Object.assign(mkGiant(565, 560), { state: 'wait' }), dolls: [{ x: 150, plate: 'dl', img: 'dollb', cool: 0, knock: 0 }, { x: 1150, plate: 'dr', img: 'dollo', cool: 0, knock: 0 }], pink: null } : null;
+  S.ball = L.kind === 'ball' ? { x: 650, y: 235, t: 0, hp: 6, last: [-9, -9], flash: 0, good: false } : null;
+  S.shots = [];
   buildArt(L);
   S.players.forEach((p, k) => { const c = S.cams[k]; c.x = p.x - 300; c.y = p.y - 330; });
   S.state = 'play';
@@ -304,12 +372,12 @@ addEventListener('resize', resize); resize();
 
 // نماها: در حالت دو نفره صفحه دو نیم می‌شود. چپ = آیسل، راست = آلپ (مثل نقاشی آلپ)
 function views() {
-  if (S.boss) return [{ x: 0, w: W, p: 0, shared: true }];
+  if (S.lv && S.lv.arena) return [{ x: 0, w: W, p: 0, shared: true }];
   if (S.mode === '1p') return [{ x: 0, w: W, p: 0 }];
   const hw = W / 2;
   return [{ x: 0, w: hw, p: 1 }, { x: hw, w: W - hw, p: 0 }];
 }
-function viewScale() { return S.boss ? Math.min(H / VH, W / 1300) : H / VH; }
+function viewScale() { return S.lv && S.lv.arena ? Math.min(H / VH, W / 1300) : H / VH; }
 
 function buttons() {
   if (S.mode === '1p' || !isTouch) return [];
@@ -464,6 +532,7 @@ function respawn(p) {
   const o = S.players[1 - p.i];
   if (p.ai && o.onGround && o.y < S.lv.H) { p.x = o.x - 40 * o.face; p.y = o.y - 30; }
   else { const c = S.cp; p.x = c.x + (p.i ? -24 : 24); p.y = c.y - p.h - 6; }
+  if (S.giant && S.giant.x + S.giant.w > p.x - 250) S.giant.x = p.x - 650;
   p.vx = 0; p.vy = 0; p.hurt = 1.0; p.ground = null;
   puff(p.x + p.w / 2, p.y + p.h / 2, p.color, 16); Audio.sfx('poof');
 }
@@ -487,7 +556,9 @@ function aiThink(ai, dt) {
   let target = pcx - 70 * (alp.face || 1), hold = false, still = false, noJump = false;
   ai.waitPlate = null;
 
-  if (L.boss) {
+  const sp = aiSpecial(ai, alp);
+  if (sp && sp.target != null) { target = sp.target; hold = !!sp.hold; still = !!sp.still; if (sp.jumpUnder) ai.aiJ = 0.3; }
+  else if (L.boss) {
     const b = S.boss, bcx = b.x + b.w / 2;
     const pl = L.plates;
     if (b.state === 'tired') {
@@ -500,7 +571,7 @@ function aiThink(ai, dt) {
   } else {
     // دروازه‌ها
     for (const d of L.devices) {
-      if (d.type !== 'gate') continue;
+      if (d.type !== 'gate' || d.keyGate) continue;
       const gl = d.x, gr = d.x + d.w;
       const aiLeft = acx < gl, alpLeft = pcx < gl;
       const plates = d.link.map(plateById);
@@ -564,7 +635,7 @@ function aiThink(ai, dt) {
   if (!hold && !ai.waitPlate && !still && far > 220 && Math.abs(ai.x - ai.aiLastX) < 1) ai.aiStuck += dt; else ai.aiStuck = Math.max(0, ai.aiStuck - dt);
   if (ai.waitPlate) ai.aiWait += dt; else ai.aiWait = 0;
   ai.aiLastX = ai.x;
-  if ((ai.aiStuck > 3.5 || far > 1100 || ai.aiWait > 25) && alp.onGround && !L.boss) {
+  if ((ai.aiStuck > 3.5 || far > 1100 || ai.aiWait > 25) && alp.onGround && !L.arena) {
     puff(acx, ai.y + 27, COL.aysel, 14);
     ai.x = alp.x - 46 * alp.face; ai.y = alp.y - 4; ai.vx = 0; ai.vy = 0; ai.aiStuck = 0; ai.aiWait = 0;
     puff(ai.x + 20, ai.y + 27, COL.aysel, 14); Audio.sfx('poof');
@@ -604,7 +675,7 @@ function updateBoss(dt) {
       break;
     case 'hop':
       physics();
-      if (b.onGround && b.t > 0.1) { b.hops--; b.t = 0; b.state = b.hops > 0 ? 'crouch' : 'throw'; b.throws = 0; }
+      if (b.onGround && b.t > 0.1) { b.hops--; b.t = 0; b.state = b.hops > 0 ? 'crouch' : b.evil ? 'rest' : 'throw'; b.throws = 0; }
       break;
     case 'throw':
       if (b.t > 0.7 && b.throws < 2) {
@@ -615,6 +686,12 @@ function updateBoss(dt) {
         Audio.sfx('jump');
       }
       if (b.throws >= 2 && b.t > 0.8) { b.state = 'tired'; b.t = 0; toast('غول گیج شد! هر دو روی دکمه‌ها! 🔴🔴'); }
+      break;
+    case 'rest':
+      if (b.t > 2) { b.state = 'crouch'; b.t = 0; b.hops = 3; }
+      break;
+    case 'friend2':
+      b.vx = 0; physics();
       break;
     case 'tired':
       if (L.plates.every(p => p.pressed)) {
@@ -638,7 +715,7 @@ function updateBoss(dt) {
       break;
   }
   // آسیب زدن
-  if (['enter', 'hop', 'crouch', 'throw'].includes(b.state)) {
+  if (['enter', 'hop', 'crouch', 'throw', 'rest'].includes(b.state)) {
     const hb = { x: b.x + 14, y: b.y + 10, w: b.w - 28, h: b.h - 10 };
     for (const p of S.players) if (overlap(p, hb)) hurt(p, p.x + p.w / 2 < b.x + b.w / 2 ? -1 : 1);
   }
@@ -693,11 +770,16 @@ function step(dt) {
     }
   });
   if (S.boss) updateBoss(dt);
+  if (S.giant) updateChase(dt);
+  if (S.gb) updateGiantBoss(dt);
+  if (S.ball) updateBall(dt);
   if (S.beam > 0) S.beam -= dt;
   // خانه (پایان مرحله)
   if (L.goal && S.state === 'play') {
     const g = L.goal, inG = p => p.x + p.w > g.x + 20 && p.x < g.x + 140 && Math.abs(p.y + p.h - g.y) < 20;
-    const a = inG(S.players[0]), b = inG(S.players[1]);
+    let a = inG(S.players[0]), b = inG(S.players[1]);
+    g.near = a || b;
+    if (g.needKey && !L.key.got) { a = b = false; }
     g.wait = a !== b ? (a ? 1 : 0) : -1;
     if (a && b) { S.doneT += dt; if (S.doneT > 0.6) finishLevel(); }
   }
@@ -729,6 +811,9 @@ function confetti(x, y) {
 let ART = [];
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 const THEMES = {
+  chase: { sky: ['#ffc27a', '#fff1d0'], top: '#6cbf3a', body: '#a8703e', hatch: '#7a4c25', float: '#c98b4f', hill: '#e8b45a', hill2: '#d49a3a' },
+  lantern: { sky: ['#7a3a0a', '#e8962a'], top: '#ffcf4a', body: '#8a5a2b', hatch: '#5a3a1a', float: '#c98a00', hill: '#a8551a', hill2: '#c4661f' },
+  ball: { sky: ['#2a1a4a', '#8a5fb8'], top: '#b8d830', body: '#7a2a1a', hatch: '#4a1a0a', float: '#8a2a1a', hill: '#4a3070', hill2: '#5a3a85' },
   garden: { sky: ['#8fd3ff', '#e6f7ff'], top: '#5cbf3a', body: '#a8703e', hatch: '#7a4c25', float: '#c98b4f', hill: '#9be07a', hill2: '#6cc35a' },
   clouds: { sky: ['#c9a7ff', '#ffe0f0'], top: '#ffffff', body: '#f4f1ff', hatch: '#b8b0ff', float: '#ffffff', hill: '#ffffff', hill2: '#f6dfff' },
   boss: { sky: ['#ff9a6b', '#ffe08a'], top: '#b46ad8', body: '#7d4aa6', hatch: '#55307a', float: '#9b6bc6', hill: '#d98ab8', hill2: '#c46fa5' },
@@ -775,7 +860,7 @@ function drawWorld(cam, vw, vh, follow) {
   g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
   ctx.fillStyle = g; ctx.fillRect(cam.x, cam.y, vw, vh);
   // خورشید
-  if (L.theme !== 'clouds') {
+  if (L.theme === 'garden' || L.theme === 'boss' || L.theme === 'chase') {
     const sx = cam.x + vw - 110, sy = cam.y + 90;
     ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(sx, sy, 46, 0, 7); ctx.fill();
     ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 5;
@@ -803,7 +888,7 @@ function drawWorld(cam, vw, vh, follow) {
     ctx.beginPath(); ctx.moveTo(c.x, fy); ctx.quadraticCurveTo(c.x + 25, fy + 6 + wv, c.x + 46, fy + 14); ctx.lineTo(c.x, fy + 28); ctx.fill();
   }
   // خانه
-  if (L.goal) drawHouse(L.goal);
+  if (L.goal) { if (L.goal.lantern) drawLantern(L.goal, !L.key.got); else drawHouse(L.goal); }
   // زمین
   for (const a of ART) {
     const s = a.s;
@@ -829,6 +914,7 @@ function drawWorld(cam, vw, vh, follow) {
   // دشمن‌ها
   for (const b of L.blobs) drawBlob(b);
   // غول
+  drawExtras();
   if (S.boss) drawBoss();
   for (const w of S.waves) drawWave(w);
   // پرتو
@@ -872,8 +958,8 @@ function drawSign(s) {
   const lines = s.t.split('\n'), fs = 20;
   ctx.font = `bold ${fs}px ${FONT}`;
   const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 36, h = lines.length * 28 + 18;
-  const x = s.x, y = s.y - 70 - h;
-  ctx.fillStyle = '#7a4c25'; ctx.fillRect(x - 5, y + h, 10, 70);
+  const pole = s.low ? 6 : 70, x = s.x, y = s.y - pole - h;
+  ctx.fillStyle = '#7a4c25'; ctx.fillRect(x - 5, y + h, 10, pole);
   ctx.fillStyle = '#f3d29a'; ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 4;
   roundRect(x - w / 2, y, w, h, 10); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#4a2a10'; ctx.font = `bold ${fs}px ${FONT}`; ctx.textBaseline = 'middle';
@@ -950,6 +1036,7 @@ function drawPlayer(p) {
   ctx.fillStyle = p.color + '55'; ctx.beginPath(); ctx.ellipse(p.x + p.w / 2, p.y + p.h, 26, 6, 0, 0, 7); ctx.fill();
   const h = p.img === 'alp' ? 64 : 74;
   drawImg(p.img, p.x + p.w / 2, p.y + p.h + 3 + bob, h, p.face < 0, p.squash, rot, blink ? 0.3 : 1);
+  if (S.ball && !S.ball.good) { const gx = p.x + p.w / 2 + p.face * 20; ctx.fillStyle = '#2b2118'; ctx.fillRect(gx - 12, p.y + 22 + bob, 24, 11); ctx.fillStyle = '#e53935'; ctx.fillRect(gx - 4, p.y + 33 + bob, 6, 6); }
   // نشان نام
   ctx.fillStyle = p.color; ctx.font = `bold 15px ${FONT}`; ctx.textAlign = 'center'; ctx.direction = 'rtl';
   ctx.fillText(p.name + (p.ai ? ' 💻' : ''), p.x + p.w / 2, p.y - 28 + bob);
@@ -964,7 +1051,7 @@ function drawBoss() {
   ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(b.x + b.w / 2, 560, 70, 10, 0, 0, 7); ctx.fill();
   drawImg('boss', b.x + b.w / 2, b.y + b.h + 4, 150, b.face > 0, sq, rot, flash ? 0.35 : 1);
   if (b.state === 'tired') for (let i = 0; i < 3; i++) { const a = S.t * 4 + i * 2.1; drawStar(b.x + b.w / 2 + Math.cos(a) * 60, b.y - 20 + Math.sin(a) * 14, 10, a); }
-  if (b.state === 'friend') { ctx.font = `30px ${FONT}`; for (let i = 0; i < 3; i++) ctx.fillText('💖', b.x + 20 + i * 55, b.y - 20 - Math.abs(Math.sin(S.t * 4 + i)) * 20); }
+  if (b.state === 'friend' || b.state === 'friend2') { ctx.font = `30px ${FONT}`; for (let i = 0; i < 3; i++) ctx.fillText('💖', b.x + 20 + i * 55, b.y - 20 - Math.abs(Math.sin(S.t * 4 + i)) * 20); }
 }
 function drawWave(w) {
   ctx.strokeStyle = '#e2457a'; ctx.lineWidth = 5; ctx.fillStyle = 'rgba(226,69,122,.35)';
@@ -995,7 +1082,7 @@ function render(dt) {
     tx = L.W <= vw ? (L.W - vw) / 2 : clamp(tx, 0, L.W - vw);
     ty = clamp(ty, 0, Math.max(0, L.H - vh));
     if (v.shared) {
-      const xs = S.players.map(q => q.x + 20).concat([S.boss.x + S.boss.w / 2]);
+      const xs = S.players.map(q => q.x + 20);
       tx = (Math.min(...xs) + Math.max(...xs)) / 2 - vw / 2;
       tx = L.W <= vw ? (L.W - vw) / 2 : clamp(tx, 0, L.W - vw);
       ty = 560 - vh * 0.7;
@@ -1023,7 +1110,7 @@ function render(dt) {
     }
   }
   if (S.mode === '2p') {
-    if (!S.boss) {
+    if (!L.arena) {
     // خط وسط مثل نقاشی آلپ
     ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(W / 2, 0);
     for (let y = 0; y <= H; y += 30) ctx.lineTo(W / 2 + Math.sin(y * 0.05) * 3, y); ctx.stroke();
@@ -1073,7 +1160,9 @@ function toast(t) {
 }
 function updateHud() {
   $('#hudStars').textContent = S.starsTotal ? `⭐ ${fa(S.starsGot)} از ${fa(S.starsTotal)}` : '';
-  $('#hudBoss').textContent = S.boss ? 'غول: ' + '💗'.repeat(Math.max(0, S.boss.hp)) : '';
+  $('#hudBoss').textContent = S.ball ? 'توپ سیاه: ' + '⚫'.repeat(Math.max(0, S.ball.hp))
+    : S.gb ? 'غول زرد: ' + '💛'.repeat(Math.max(0, S.gb.giant.hp))
+    : S.boss ? 'غول: ' + '💗'.repeat(Math.max(0, S.boss.hp)) : '';
 }
 function startLevel(li) { show(null); pointers.clear(); loadLevel(li); }
 function finishLevel() {
@@ -1089,8 +1178,8 @@ function resumeGame() { S.state = 'play'; show(null); last = performance.now(); 
 
 function buildLevelButtons() {
   const box = $('#levelBtns'); box.innerHTML = '';
-  ['۱ باغ شاد 🌳', '۲ سرزمین ابرها ☁️', '۳ غول صورتی 👾'].forEach((t, i) => {
-    const b = document.createElement('button'); b.className = 'btn ' + ['', 'blue', 'orange'][i];
+  ['۱ باغ شاد 🌳', '۲ سرزمین ابرها ☁️', '۳ غول صورتی 👾', '۴ فرار از غول زرد 🏃', '۵ داخل فانوس 🏮', '۶ توپ سیاه ⚫'].forEach((t, i) => {
+    const b = document.createElement('button'); b.className = 'btn ' + ['', 'blue', 'orange'][i % 3];
     b.textContent = (i < unlocked ? '' : '🔒 ') + t; b.disabled = i >= unlocked;
     b.onclick = () => startLevel(i); box.appendChild(b);
   });
@@ -1121,6 +1210,227 @@ muteBtn.onclick = () => { Audio.init(); muteBtn.textContent = Audio.toggle() ? '
 $('#menuHelp').textContent = isTouch ? 'گوشی یا تبلت را افقی بگیرید.' : 'در کامپیوتر: دو نفره با کیبورد، یا یک نفره با ماوس (کامپیوتر نقش آیسل را بازی می‌کند).';
 muteBtn.classList.add('show');
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+
+// =====================================================================
+//         مرحله‌های جدید آلپ: غول زرد، داخل فانوس، توپ سیاه
+// =====================================================================
+function mkGiant(x, G) { return { x, y: G - 190, w: 170, h: 190, face: 1, t: 0, state: 'walk', hp: 3, flash: 0, rot: 0, scale: 1, target: null }; }
+
+// ---------- مرحله ۴: فرار از غول زرد ----------
+function updateChase(dt) {
+  const L = S.lv, g = S.giant;
+  g.t += dt;
+  if (g.t > 2.5 && g.x + g.w < L.giantStop) g.x += 150 * dt;
+  if (g.x + g.w > L.giantStop) g.x = L.giantStop - g.w;
+  const hb = { x: g.x + 20, y: g.y + 20, w: g.w - 40, h: g.h - 20 };
+  for (const p of S.players) if (overlap(p, hb) && p.hurt <= 0) {
+    hurt(p, 1); p.vx = 560; p.vy = -560;
+    g.x = Math.max(-400, g.x - 260);
+  }
+  // کلید
+  const k = L.key;
+  if (k && !k.got) for (const p of S.players) if (Math.hypot(p.x + 20 - k.x, p.y + 27 - k.y) < 42) {
+    k.got = true; k.by = p; Audio.sfx('win'); puff(k.x, k.y, '#ffd23a', 16); toast('کلید پیدا شد! برید سمت فانوس 🏮');
+  }
+}
+
+// ---------- مرحله ۵: داخل فانوس ----------
+function updateGiantBoss(dt) {
+  const L = S.lv, gb = S.gb, g = gb.giant, G = 560;
+  g.t += dt; if (g.flash > 0) g.flash -= dt;
+  for (const d of gb.dolls) {
+    if (d.cool > 0) d.cool -= dt;
+    d.lit = plateById(d.plate).pressed && d.cool <= 0 && g.state === 'walk';
+    if (d.knock > 0) d.knock -= dt;
+  }
+  const gcx = g.x + g.w / 2;
+  if (g.state === 'wait') { if (g.t > 2) { g.state = 'walk'; g.t = 0; } }
+  else if (g.state === 'walk') {
+    const lit = gb.dolls.find(d => d.lit);
+    let tx;
+    if (lit) tx = lit.x + (lit.x < 650 ? 120 : -120);
+    else { const near = S.players.slice().sort((a, b) => Math.abs(a.x - gcx) - Math.abs(b.x - gcx))[0]; tx = near.x + 20; }
+    const sp = lit ? 140 : 75;
+    if (Math.abs(tx - gcx) > 8) { g.face = Math.sign(tx - gcx); g.x += g.face * sp * dt; }
+    g.x = clamp(g.x, 40, 1260 - g.w);
+    if (lit && Math.abs(tx - (g.x + g.w / 2)) < 14) { g.state = 'smash'; g.t = 0; g.doll = lit; }
+  } else if (g.state === 'smash') {
+    if (g.t > 0.5 && !g.smashed) { g.smashed = true; g.doll.knock = 1.5; g.doll.cool = 3; S.shake = 0.3; Audio.sfx('boom'); puff(g.doll.x, 500, '#fff', 12); }
+    if (g.t > 0.9) { g.state = 'dizzy'; g.t = 0; g.smashed = false; toast('غول زرد گیج شد! دکمه‌ی صورتی رو بزنید! 💗'); }
+  } else if (g.state === 'dizzy') {
+    if (plateById('pk').pressed && !gb.pink) { gb.pink = { t: 0, x0: -150, y0: 120 }; Audio.sfx('jump'); }
+    if (g.t > 7 && !gb.pink) { g.state = 'walk'; g.t = 0; }
+  } else if (g.state === 'hurt') {
+    if (g.t > 1.3) {
+      if (g.hp <= 0) { g.state = 'defeat'; g.t = 0; Audio.sfx('win'); toast('غول زرد شکست خورد! 🎉'); }
+      else { g.state = 'walk'; g.t = 0; toast('آفرین! باز هم!'); }
+    }
+  } else if (g.state === 'defeat') {
+    g.scale = Math.max(0, 1 - g.t * 0.6); g.rot += dt * 8;
+    if (Math.random() < 0.5) confetti(rnd(100, 1200), rnd(150, 300));
+    if (g.t > 3.2) finishLevel();
+  }
+  // غول صورتی کمک می‌کند
+  if (gb.pink) {
+    const pk = gb.pink; pk.t += dt;
+    const f = Math.min(1, pk.t / 1.1), tx = g.x + g.w / 2 - 75, ty = g.y - 100;
+    pk.x = pk.x0 + (tx - pk.x0) * f; pk.y = pk.y0 + (ty - pk.y0) * f - Math.sin(f * Math.PI) * 220;
+    if (f >= 1 && !pk.hit) {
+      pk.hit = true; g.hp--; g.flash = 1.2; g.state = 'hurt'; g.t = 0; S.shake = 0.5; Audio.sfx('boom'); Audio.sfx('stomp');
+      puff(g.x + g.w / 2, g.y + 20, '#e2457a', 20); updateHud();
+    }
+    if (pk.t > 2.2) gb.pink = null;
+  }
+  if (g.state === 'walk' || g.state === 'smash') {
+    const hb = { x: g.x + 25, y: g.y + 30, w: g.w - 50, h: g.h - 30 };
+    for (const p of S.players) if (overlap(p, hb)) hurt(p, p.x + 20 < g.x + g.w / 2 ? -1 : 1);
+  }
+}
+
+// ---------- مرحله ۶: توپ سیاه ----------
+function updateBall(dt) {
+  const L = S.lv, bl = S.ball, b = S.boss;
+  bl.t += dt; if (bl.flash > 0) bl.flash -= dt;
+  if (!bl.good) { bl.x = 650 + Math.sin(bl.t * 0.45) * 470; bl.y = 235 + Math.sin(bl.t * 1.3) * 30; }
+  else { bl.y = approach(bl.y, 230, dt * 60); }
+  // تفنگ‌ها: روی سکو خودکار شلیک می‌کنند
+  if (!bl.good) for (const p of S.players) {
+    p.gunT = (p.gunT || 0) - dt;
+    const onPlat = p.onGround && p.ground && p.ground.kind === 'float';
+    if (p.gunT <= 0 && p.hurt <= 0.85) {
+      p.gunT = onPlat ? 0.35 : 0.6;
+      const sx = p.x + 20, sy = p.y + 10, d = Math.hypot(bl.x - sx, bl.y - sy) || 1;
+      S.shots.push({ x: sx, y: sy, vx: (bl.x - sx) / d * 650, vy: (bl.y - sy) / d * 650, c: p.color, i: p.i, life: 1.5 });
+      Audio.sfx('click');
+    }
+  }
+  for (const s of S.shots) {
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    if (!bl.good && Math.hypot(s.x - bl.x, s.y - bl.y) < 42) {
+      s.life = 0; bl.last[s.i] = S.t; puff(s.x, s.y, s.c, 5);
+      if (S.t - bl.last[0] < 2 && S.t - bl.last[1] < 2) {
+        bl.last = [-9, -9]; bl.hp--; bl.flash = 0.6; Audio.sfx('zap'); S.shake = 0.25; updateHud();
+        if (bl.hp <= 0) { bl.good = true; bl.t2 = 0; b.state = 'friend2'; b.t = 0; S.waves = []; Audio.sfx('win'); toast('توپ سیاه خوب شد! غول صورتی دوباره مهربون شد 💖'); }
+      }
+    }
+  }
+  S.shots = S.shots.filter(s => s.life > 0);
+  if (bl.good) {
+    bl.t2 += dt;
+    if (Math.random() < 0.5) confetti(rnd(100, 1200), rnd(150, 300));
+    if (bl.t2 > 4.5) finishLevel();
+  }
+}
+
+function drawGiant(g, bottomY) {
+  const flash = g.flash > 0 && Math.floor(g.flash * 14) % 2 === 0;
+  const bob = g.state === 'walk' ? Math.abs(Math.sin(g.t * 5)) * -6 : 0;
+  const rot = g.state === 'dizzy' ? Math.sin(S.t * 3) * 0.1 : g.state === 'smash' ? -0.25 * g.face : g.rot || 0;
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(g.x + g.w / 2, bottomY, 90 * (g.scale || 1), 12, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(g.x + g.w / 2, bottomY); ctx.scale(g.scale || 1, g.scale || 1); ctx.translate(-(g.x + g.w / 2), -bottomY);
+  drawImg('giant', g.x + g.w / 2, bottomY + 6 + bob, 225, g.face > 0, 0, rot, flash ? 0.35 : 1);
+  ctx.restore();
+  if (g.state === 'dizzy') for (let i = 0; i < 3; i++) { const a = S.t * 4 + i * 2.1; drawStar(g.x + g.w / 2 + Math.cos(a) * 70, g.y - 10 + Math.sin(a) * 14, 11, a); }
+}
+function drawKey(x, y) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(S.t * 3) * 0.2);
+  ctx.fillStyle = '#ffd23a'; ctx.strokeStyle = '#7a5a00'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(-14, 0, 11, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillRect(-4, -4, 30, 8); ctx.strokeRect(-4, -4, 30, 8);
+  ctx.fillRect(16, 4, 5, 9); ctx.fillRect(23, 4, 5, 6);
+  ctx.fillStyle = '#7a5a00'; ctx.beginPath(); ctx.arc(-14, 0, 4, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawLantern(g, locked) {
+  const x = g.x, y = g.y, glow = 0.5 + Math.sin(S.t * 4) * 0.15;
+  ctx.fillStyle = `rgba(255,210,80,${0.25 * glow})`; ctx.beginPath(); ctx.arc(x + 80, y - 120, 150, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 4;
+  ctx.fillStyle = '#c98a00'; roundRect(x + 10, y - 22, 140, 22, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = `rgba(255,236,150,${0.75})`; ctx.fillRect(x + 22, y - 200, 116, 178); ctx.strokeRect(x + 22, y - 200, 116, 178);
+  ctx.fillStyle = '#ff9a1a'; ctx.beginPath(); ctx.ellipse(x + 80, y - 130 + Math.sin(S.t * 9) * 3, 16, 30, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffe04a'; ctx.beginPath(); ctx.ellipse(x + 80, y - 122, 8, 16, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c98a00'; ctx.beginPath(); ctx.moveTo(x, y - 198); ctx.lineTo(x + 80, y - 260); ctx.lineTo(x + 160, y - 198); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + 80, y - 272, 14, 0, 7); ctx.stroke();
+  for (const bx of [x + 22, x + 61, x + 99, x + 138]) { ctx.beginPath(); ctx.moveTo(bx, y - 200); ctx.lineTo(bx, y - 22); ctx.stroke(); }
+  ctx.fillStyle = '#8b5a2b'; ctx.fillRect(x + 58, y - 90, 44, 68); ctx.strokeRect(x + 58, y - 90, 44, 68);
+  if (locked) {
+    ctx.fillStyle = '#888'; roundRect(x + 66, y - 66, 28, 24, 4); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 80, y - 68, 9, Math.PI, 0); ctx.stroke();
+  }
+  ctx.fillStyle = '#2b2118'; ctx.font = `bold 22px ${FONT}`; ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.fillText('فانوس 🏮', x + 80, y - 290);
+  if (g.wait >= 0) bubble(x + 80, y - 330 + Math.sin(S.t * 4) * 4, g.wait === 1 ? 'منتظر آیسل...' : 'منتظر آلپ...', g.wait === 1 ? COL.aysel : COL.alp);
+  if (locked && g.near) bubble(x + 80, y - 330, 'کلید لازمه! 🔑', '#c98a00');
+}
+function drawFence(x, G) {
+  ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 3; ctx.fillStyle = '#b07a43';
+  for (let i = 0; i < 4; i++) { ctx.fillRect(x + i * 22, G - 110, 14, 110); ctx.strokeRect(x + i * 22, G - 110, 14, 110); }
+  ctx.fillRect(x - 6, G - 90, 90, 12); ctx.strokeRect(x - 6, G - 90, 90, 12); ctx.fillRect(x - 6, G - 45, 90, 12); ctx.strokeRect(x - 6, G - 45, 90, 12);
+}
+function drawExtras() {
+  const L = S.lv;
+  if (L.fence) drawFence(L.fence, 560);
+  if (L.key) { const k = L.key; if (!k.got) drawKey(k.x, k.y + Math.sin(S.t * 3) * 6); else drawKey(k.by.x + 20, k.by.y - 50); }
+  if (S.giant) drawGiant(S.giant, 560);
+  if (S.gb) {
+    const gb = S.gb;
+    for (const d of gb.dolls) {
+      ctx.fillStyle = '#555'; ctx.fillRect(d.x - 30, 552, 60, 8);
+      if (d.lit) { ctx.fillStyle = `rgba(255,230,80,${0.4 + Math.sin(S.t * 12) * 0.3})`; ctx.beginPath(); ctx.arc(d.x, 500, 60, 0, 7); ctx.fill(); ctx.font = `24px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('🎵', d.x + Math.sin(S.t * 8) * 20, 420); }
+      drawImg(d.img, d.x, 560, 100, false, d.lit ? Math.sin(S.t * 14) * 0.05 : 0, d.knock > 0 ? (d.x < 650 ? -1.2 : 1.2) * Math.min(1, d.knock) : 0);
+    }
+    drawGiant(gb.giant, 560);
+    if (gb.pink) drawImg('boss', gb.pink.x + 75, gb.pink.y + 112, 140, true, 0, Math.sin(S.t * 10) * 0.2);
+    const pkp = plateById('pk');
+    if (gb.giant.state === 'dizzy') { ctx.font = `30px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('💗', pkp.x + 32, pkp.y - 40 - Math.abs(Math.sin(S.t * 5)) * 12); }
+  }
+  if (S.ball) {
+    const bl = S.ball, b = S.boss;
+    if (!bl.good) { ctx.strokeStyle = '#f28c28'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x + b.w * 0.8, b.y + 40); ctx.quadraticCurveTo((b.x + bl.x) / 2, bl.y + 200, bl.x, bl.y + 38); ctx.stroke(); }
+    if (bl.good) {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bl.x, bl.y, 36, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2b2118'; ctx.beginPath(); ctx.arc(bl.x - 11, bl.y - 8, 4, 0, 7); ctx.arc(bl.x + 11, bl.y - 8, 4, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(bl.x, bl.y + 4, 14, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.strokeStyle = '#ffe04a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(bl.x, bl.y - 46, 26, 8, 0, 0, 7); ctx.stroke();
+    } else drawImg('ball', bl.x, bl.y + 46, 92, false, 0, Math.sin(S.t * 2) * 0.2, bl.flash > 0 && Math.floor(bl.flash * 14) % 2 === 0 ? 0.3 : 1);
+    for (const s of S.shots) { ctx.fillStyle = s.c; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, 7); ctx.fill(); ctx.stroke(); }
+  }
+}
+
+// هوش مصنوعی آیسل در مرحله‌های جدید (اگر هدف خاصی دارد برمی‌گرداند)
+function aiSpecial(ai, alp) {
+  const L = S.lv, acx = ai.x + 20, pcx = alp.x + 20;
+  if (L.kind === 'giant') {
+    const g = S.gb.giant, pk = plateById('pk');
+    const alpLure = S.gb.dolls.some(d => plateById(d.plate).pressed && Math.abs(pcx - plateById(d.plate).x - 32) < 40);
+    if (g.state === 'dizzy' || g.state === 'smash') {
+      if (alpLure) return { target: pk.x + 32, hold: true };
+      const myDoll = S.gb.dolls.find(d => Math.abs(acx - plateById(d.plate).x - 32) < 40);
+      if (myDoll) { ai.waitPlate = g.state === 'dizzy' && !plateById('pk').pressed ? pk : null; return { target: acx, hold: true, still: true }; }
+      return { target: pk.x + 32, hold: true };
+    }
+    if (alpLure) return { target: clamp(g.x + g.w / 2 < 650 ? 1000 : 300, 100, 1200), hold: false };
+    const far = S.gb.dolls.map(d => plateById(d.plate)).sort((a, b) => Math.abs(b.x - pcx) - Math.abs(a.x - pcx))[0];
+    return { target: far.x + 32, hold: true };
+  }
+  if (L.kind === 'ball') {
+    const plats = L.solids.filter(s => s.kind === 'float');
+    if (ai.onGround && ai.ground && ai.ground.kind === 'float' && !S.ball.good) return { target: ai.ground.x + ai.ground.w / 2, hold: true };
+    const bx = S.boss.x + S.boss.w / 2;
+    const low = plats.filter(s => s.y > 400).sort((a, b) => Math.abs(b.x + 85 - bx) - Math.abs(a.x + 85 - bx));
+    const pick = low.find(s => !(alp.ground === s)) || low[0];
+    const tx = pick.x + pick.w / 2;
+    return { target: tx, hold: true, jumpUnder: Math.abs(tx - acx) < 90 && ai.onGround && ai.y + ai.h > pick.y + 20 };
+  }
+  if (L.kind === 'chase') {
+    const d = L.devices.find(q => q.keyGate); if (!d) return null;
+    const gl = d.x, aiLeft = acx < gl;
+    const pa = plateById(d.link[0]);
+    if (aiLeft && (pcx > gl || (!L.key.got && gl - pcx < 300 && pcx < gl && pcx > gl - 400))) return { target: pa.x + 32, hold: true };
+    if (!aiLeft && pcx < gl) return { target: plateById(d.link[1]).x + 32, hold: true };
+    if (L.key.got && aiLeft) return { skipGates: true };
+  }
+  return null;
+}
 
 // حالت آزمایشی برای تست خودکار
 window.__alp = { S, startLevel, aiThink, LEVELS };
